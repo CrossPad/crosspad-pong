@@ -80,3 +80,7 @@ on the card.
 ## Licence
 
 GPL-3.0-or-later (`LICENSE`). No third-party code or data.
+
+## Changelog
+
+- **0.1.0**: first version: one player against the CPU, or two players
