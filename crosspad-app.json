@@ -1,7 +1,7 @@
 {
   "name": "Pong",
   "id": "pong",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Pong against the CPU over nine levels, or two players: encoder and pads as paddles, the pads light the court, square-wave effects; the one app of the pong firmware kit",
   "category": "games",
   "icon": "pong.png",
@@ -15,9 +15,10 @@
   ],
   "requires": {
     "crosspad-core": ">=2.0.0,<3.0.0",
-    "crosspad-gui": ">=2.0.0,<3.0.0"
+    "crosspad-gui": ">=2.25.0,<3.0.0"
   },
   "changelog": [
+    "0.2.0: its lengths go through crosspad-gui's UI scale (CP_S / cp_unscale), so the PC simulator draws it at its window's own resolution (--hires); nothing changes at 320x240. Requires gui 2.25.",
     "0.1.0: Pong as a CrossPad app: 1 player against a CPU over nine levels or 2 players, encoder and pads, pad LEDs as the court, sound effects through the audio module, pause menu with Quit back to the other firmware slot"
   ]
 }

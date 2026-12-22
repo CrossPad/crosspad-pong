@@ -15,6 +15,8 @@
 #if USE_LVGL
 
 #include <atomic>
+#include "crosspad-gui/design/cp_scale.h"
+#include "crosspad-gui/components/nav_group.h"
 #include <cstdio>
 #include <cstring>
 #include <memory>
@@ -143,18 +145,16 @@ lv_obj_t* s_menuTitle = nullptr;
 lv_obj_t* s_menuNote = nullptr;
 lv_obj_t* s_menuItem[kMenuItems] = {};
 lv_group_t* s_group = nullptr;
-lv_group_t* s_prevGroup = nullptr;
 lv_timer_t* s_timer = nullptr;
 uint32_t s_backToken = 0;
 
 uint32_t nowMs() { return static_cast<uint32_t>(crosspad::getClock().getTimeUs() / 1000); }
 
-lv_indev_t* navEncoder() { return crosspad_gui::getGuiPlatform().getNavigationEncoder(); }
 
 lv_obj_t* makeRect(lv_obj_t* parent, int32_t w, int32_t h, uint32_t color) {
     lv_obj_t* o = lv_obj_create(parent);
     lv_obj_remove_style_all(o);
-    lv_obj_set_size(o, w, h);
+    lv_obj_set_size(o, CP_S(w), CP_S(h));
     lv_obj_set_style_bg_color(o, lv_color_hex(color), 0);
     lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0);
     lv_obj_remove_flag(o, static_cast<lv_obj_flag_t>(LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE));
@@ -338,13 +338,13 @@ void onEvents(uint32_t ev) {
 void drawCourt() {
     const pong::Game& g = *s_game;
     for (int p = 0; p < 2; ++p) {
-        lv_obj_set_pos(s_paddle[p], static_cast<int32_t>(g.paddleX(p)), static_cast<int32_t>(g.paddle(p).y));
+        lv_obj_set_pos(s_paddle[p], CP_S(static_cast<int32_t>(g.paddleX(p))), CP_S(static_cast<int32_t>(g.paddle(p).y)));
         if (g.score(p) != s_shownScore[p]) {
             s_shownScore[p] = g.score(p);
             lv_label_set_text_fmt(s_score[p], "%d", g.score(p));
         }
     }
-    lv_obj_set_pos(s_ball, static_cast<int32_t>(g.ballX()), static_cast<int32_t>(g.ballY()));
+    lv_obj_set_pos(s_ball, CP_S(static_cast<int32_t>(g.ballX())), CP_S(static_cast<int32_t>(g.ballY())));
     if (g.level() != s_shownLevel || g.phase() == pong::Phase::GameOver) {
         s_shownLevel = g.level();
         if (g.mode() == pong::Mode::TwoPlayers) lv_label_set_text(s_levelLabel, "2 PLAYERS  -  FIRST TO 5");
@@ -448,12 +448,12 @@ void buildCourt(int32_t w, int32_t h) {
     constexpr int32_t kDash = 8;
     for (int32_t y = 4; y < h; y += 2 * kDash) {
         lv_obj_t* d = makeRect(s_root, 2, kDash, kColDim);
-        lv_obj_set_pos(d, w / 2 - 1, y);
+        lv_obj_set_pos(d, CP_S(w / 2 - 1), CP_S(y));
     }
     for (int p = 0; p < 2; ++p) {
         s_score[p] = makeLabel(s_root, &lv_font_montserrat_24, p == 0 ? kColP1 : kColP2);
         lv_label_set_text(s_score[p], "0");
-        lv_obj_align(s_score[p], LV_ALIGN_TOP_MID, p == 0 ? -w / 4 : w / 4, 4);
+        lv_obj_align(s_score[p], LV_ALIGN_TOP_MID, CP_S(p == 0 ? -w / 4 : w / 4), CP_S(4));
         s_paddle[p] = makeRect(s_root, static_cast<int32_t>(pong::Game::kPaddleW),
                                static_cast<int32_t>(pong::Game::kPaddleH), p == 0 ? kColP1 : kColP2);
     }
@@ -461,43 +461,43 @@ void buildCourt(int32_t w, int32_t h) {
                       kColBall);
     s_levelLabel = makeLabel(s_root, &lv_font_montserrat_14, 0x909090);
     lv_label_set_text(s_levelLabel, "");
-    lv_obj_align(s_levelLabel, LV_ALIGN_BOTTOM_MID, 0, -4);
+    lv_obj_align(s_levelLabel, LV_ALIGN_BOTTOM_MID, 0, CP_S(-4));
     s_hint = makeLabel(s_root, &lv_font_montserrat_14, 0x60D060);
     lv_label_set_text(s_hint, "");
-    lv_obj_align(s_hint, LV_ALIGN_BOTTOM_MID, 0, -24);
+    lv_obj_align(s_hint, LV_ALIGN_BOTTOM_MID, 0, CP_S(-24));
     s_banner = makeLabel(s_root, &lv_font_montserrat_24, 0xFFE040);
     lv_obj_set_style_bg_color(s_banner, lv_color_black(), 0);
     lv_obj_set_style_bg_opa(s_banner, LV_OPA_COVER, 0);
-    lv_obj_set_style_pad_hor(s_banner, 10, 0);
-    lv_obj_align(s_banner, LV_ALIGN_CENTER, 0, -10);
+    lv_obj_set_style_pad_hor(s_banner, CP_S(10), 0);
+    lv_obj_align(s_banner, LV_ALIGN_CENTER, 0, CP_S(-10));
     lv_obj_add_flag(s_banner, LV_OBJ_FLAG_HIDDEN);
 }
 
 void buildMenu() {
     s_menuBox = lv_obj_create(s_root);
     lv_obj_remove_style_all(s_menuBox);
-    lv_obj_set_size(s_menuBox, 220, 180);
+    lv_obj_set_size(s_menuBox, CP_S(220), CP_S(180));
     lv_obj_center(s_menuBox);
     lv_obj_set_style_bg_color(s_menuBox, lv_color_hex(0x101820), 0);
     lv_obj_set_style_bg_opa(s_menuBox, LV_OPA_COVER, 0);
     lv_obj_set_style_border_color(s_menuBox, lv_color_hex(kColP1), 0);
-    lv_obj_set_style_border_width(s_menuBox, 2, 0);
-    lv_obj_set_style_radius(s_menuBox, 6, 0);
+    lv_obj_set_style_border_width(s_menuBox, CP_S(2), 0);
+    lv_obj_set_style_radius(s_menuBox, CP_S(6), 0);
     lv_obj_remove_flag(s_menuBox, LV_OBJ_FLAG_SCROLLABLE);
 
     s_menuTitle = makeLabel(s_menuBox, &lv_font_montserrat_24, 0xFFFFFF);
-    lv_obj_align(s_menuTitle, LV_ALIGN_TOP_MID, 0, 8);
+    lv_obj_align(s_menuTitle, LV_ALIGN_TOP_MID, 0, CP_S(8));
     s_menuNote = makeLabel(s_menuBox, &lv_font_montserrat_14, 0xFFC060);
-    lv_obj_set_width(s_menuNote, 204);
+    lv_obj_set_width(s_menuNote, CP_S(204));
     lv_label_set_long_mode(s_menuNote, LV_LABEL_LONG_WRAP);
-    lv_obj_align(s_menuNote, LV_ALIGN_TOP_MID, 0, 38);
+    lv_obj_align(s_menuNote, LV_ALIGN_TOP_MID, 0, CP_S(38));
     for (int i = 0; i < kMenuItems; ++i) {
         s_menuItem[i] = makeLabel(s_menuBox, &lv_font_montserrat_16, 0xC0C0C0);
-        lv_obj_set_width(s_menuItem[i], 150);
+        lv_obj_set_width(s_menuItem[i], CP_S(150));
         lv_obj_set_style_bg_color(s_menuItem[i], lv_color_hex(kColP1), 0);
-        lv_obj_set_style_radius(s_menuItem[i], 4, 0);
-        lv_obj_set_style_pad_ver(s_menuItem[i], 3, 0);
-        lv_obj_align(s_menuItem[i], LV_ALIGN_BOTTOM_MID, 0, -8 - (kMenuItems - 1 - i) * 30);
+        lv_obj_set_style_radius(s_menuItem[i], CP_S(4), 0);
+        lv_obj_set_style_pad_ver(s_menuItem[i], CP_S(3), 0);
+        lv_obj_align(s_menuItem[i], LV_ALIGN_BOTTOM_MID, 0, CP_S(-8 - (kMenuItems - 1 - i) * 30));
     }
 }
 
@@ -510,8 +510,8 @@ lv_obj_t* lv_CreatePong(lv_obj_t* parent, App* app) {
     lv_obj_set_style_bg_opa(s_root, LV_OPA_COVER, 0);
     lv_obj_remove_flag(s_root, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_update_layout(parent);
-    const int32_t w = lv_obj_get_content_width(parent);
-    const int32_t h = lv_obj_get_content_height(parent);
+    const int32_t w = cp_unscale(lv_obj_get_content_width(parent));
+    const int32_t h = cp_unscale(lv_obj_get_content_height(parent));
 
     s_game = std::make_unique<pong::Game>(static_cast<float>(w), static_cast<float>(h),
                                           static_cast<uint32_t>(crosspad::getClock().getTimeUs()));
@@ -523,15 +523,11 @@ lv_obj_t* lv_CreatePong(lv_obj_t* parent, App* app) {
      * editable; it has nothing to scroll. */
     s_input = lv_obj_create(s_root);
     lv_obj_remove_style_all(s_input);
-    lv_obj_set_size(s_input, 1, 1);
-    s_group = lv_group_create();
+    lv_obj_set_size(s_input, CP_S(1), CP_S(1));
+    s_group = crosspad_gui::nav_group_open();
     lv_group_add_obj(s_group, s_input);
     lv_obj_add_event_cb(s_input, onEncoderKey, static_cast<lv_event_code_t>(LV_EVENT_KEY | LV_EVENT_PREPROCESS),
                         nullptr);
-    if (lv_indev_t* nav = navEncoder()) {
-        s_prevGroup = lv_indev_get_group(nav);
-        lv_indev_set_group(nav, s_group);
-    }
     lv_group_focus_obj(s_input);
     lv_group_set_editing(s_group, true);
 
@@ -560,11 +556,7 @@ void lv_DestroyPong(lv_obj_t* root) {
     }
     crosspad_gui::ui_back_remove(s_backToken);
     s_backToken = 0;
-    if (lv_indev_t* nav = navEncoder()) lv_indev_restore_group(nav, s_prevGroup);
-    if (s_group) {
-        lv_group_delete(s_group);
-        s_group = nullptr;
-    }
+    crosspad_gui::nav_group_close(s_group);
     s_root = s_input = s_ball = s_levelLabel = s_hint = s_banner = nullptr;
     s_menuBox = s_menuTitle = s_menuNote = nullptr;
     for (auto& o : s_paddle) o = nullptr;

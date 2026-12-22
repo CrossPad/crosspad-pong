@@ -83,4 +83,5 @@ GPL-3.0-or-later (`LICENSE`). No third-party code or data.
 
 ## Changelog
 
+- **0.2.0**: sharp at any window size on the PC simulator (`--hires`)
 - **0.1.0**: first version: one player against the CPU, or two players
