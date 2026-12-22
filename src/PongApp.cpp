@@ -16,6 +16,7 @@
 
 #include <atomic>
 #include "crosspad-gui/design/cp_scale.h"
+#include "crosspad-gui/components/nav_group.h"
 #include <cstdio>
 #include <cstring>
 #include <memory>
@@ -144,13 +145,11 @@ lv_obj_t* s_menuTitle = nullptr;
 lv_obj_t* s_menuNote = nullptr;
 lv_obj_t* s_menuItem[kMenuItems] = {};
 lv_group_t* s_group = nullptr;
-lv_group_t* s_prevGroup = nullptr;
 lv_timer_t* s_timer = nullptr;
 uint32_t s_backToken = 0;
 
 uint32_t nowMs() { return static_cast<uint32_t>(crosspad::getClock().getTimeUs() / 1000); }
 
-lv_indev_t* navEncoder() { return crosspad_gui::getGuiPlatform().getNavigationEncoder(); }
 
 lv_obj_t* makeRect(lv_obj_t* parent, int32_t w, int32_t h, uint32_t color) {
     lv_obj_t* o = lv_obj_create(parent);
@@ -525,14 +524,10 @@ lv_obj_t* lv_CreatePong(lv_obj_t* parent, App* app) {
     s_input = lv_obj_create(s_root);
     lv_obj_remove_style_all(s_input);
     lv_obj_set_size(s_input, CP_S(1), CP_S(1));
-    s_group = lv_group_create();
+    s_group = crosspad_gui::nav_group_open();
     lv_group_add_obj(s_group, s_input);
     lv_obj_add_event_cb(s_input, onEncoderKey, static_cast<lv_event_code_t>(LV_EVENT_KEY | LV_EVENT_PREPROCESS),
                         nullptr);
-    if (lv_indev_t* nav = navEncoder()) {
-        s_prevGroup = lv_indev_get_group(nav);
-        lv_indev_set_group(nav, s_group);
-    }
     lv_group_focus_obj(s_input);
     lv_group_set_editing(s_group, true);
 
@@ -561,11 +556,7 @@ void lv_DestroyPong(lv_obj_t* root) {
     }
     crosspad_gui::ui_back_remove(s_backToken);
     s_backToken = 0;
-    if (lv_indev_t* nav = navEncoder()) lv_indev_restore_group(nav, s_prevGroup);
-    if (s_group) {
-        lv_group_delete(s_group);
-        s_group = nullptr;
-    }
+    crosspad_gui::nav_group_close(s_group);
     s_root = s_input = s_ball = s_levelLabel = s_hint = s_banner = nullptr;
     s_menuBox = s_menuTitle = s_menuNote = nullptr;
     for (auto& o : s_paddle) o = nullptr;
